@@ -938,8 +938,7 @@ label[data-required]::after { content: "*" / ""; margin-left: 0.2em; color: var(
 /* Phone and tablet layouts use the available space without relying on hover. */
 @media (max-width: 63.99rem) {
   :root { --spacing-header-clearance: 5.5rem; }
-  /* Preserve the footer reveal while matching the overscroll canvas and safe area. */
-  html, body { background-color: var(--color-inverse); }
+  html { background-color: var(--color-background); }
   .site-footer {
     padding-top: var(--spacing-header-clearance);
     padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));

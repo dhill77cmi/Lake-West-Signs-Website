@@ -123,11 +123,13 @@ for (const width of [320, 390, 400, 768, 1024, 1440]) {
   });
 }
 
-test("the homepage bar is solid white from the top, so phone browsers tint their top bar white", async ({ page }) => {
+test("a fresh mobile visit uses a white browser theme and page background", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => sessionStorage.setItem("lws-hero-intro-seen", "1"));
   await page.goto("/");
-  await expect(page.locator(".cinema-hero")).toHaveAttribute("data-intro", "ready");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#ffffff");
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(page.locator(".site-header")).toBeVisible({ timeout: 12000 });
   await expect(page.locator(".site-header")).toHaveCSS("background-color", "rgb(255, 255, 255)");
 });
 
@@ -158,7 +160,6 @@ test("large text and reduced motion preserve usable navigation", async ({ page }
   await expect(page.getByRole("banner").getByRole("link", { name: "Get a quote", exact: true })).toBeVisible();
   await trigger.click();
   await expect(page.getByRole("navigation", { name: "Mobile navigation", exact: true })).toBeVisible();
-  // The page stays light in dark mode; on phones only the canvas behind it is dark, to match the footer.
   expect(await page.evaluate(() => getComputedStyle(document.getElementById("main")!).backgroundColor)).toBe("rgb(255, 255, 255)");
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });
