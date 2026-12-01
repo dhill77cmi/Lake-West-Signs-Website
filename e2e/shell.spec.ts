@@ -133,6 +133,20 @@ test("a fresh mobile visit uses a white browser theme and page background", asyn
   await expect(page.locator(".site-header")).toHaveCSS("background-color", "rgb(255, 255, 255)");
 });
 
+test("the mobile footer scrolls its last link and copyright above the browser toolbar", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 717 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  const header = await page.getByRole("banner").boundingBox();
+  for (const item of [footer.getByRole("link", { name: "Privacy" }), footer.getByText("©", { exact: false })]) {
+    const bounds = await item.boundingBox();
+    expect(bounds!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+    expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(717 - 96);
+  }
+});
+
 test("service headers are centered, and so is the hero copy on phones", async ({ page }) => {
   await page.goto("/services/vehicle-wraps");
   await expect(page.locator(".service-header-grid > div").first()).toHaveCSS("text-align", "center");
